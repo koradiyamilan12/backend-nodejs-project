@@ -1,0 +1,143 @@
+schemas:
+  ApiRequest:
+    type: object
+    required: [method, url]
+    properties:
+      method:
+        type: string
+        enum: [GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS]
+      url:
+        type: string
+        format: uri
+      body:
+        type: object
+        nullable: true
+
+  GeneralResponse:
+    type: object
+    properties:
+      data:
+        description: Raw response from third-party
+      status:
+        type: object
+        properties:
+          statusCode:
+            type: integer
+            example: 200
+          status:
+            type: string
+            example: "ok"
+          message:
+            type: string
+            example: "API request forwarded successfully"
+
+  ErrorResponse:
+    type: object
+    properties:
+      error:
+        type: string
+        example: "INVALID_METHOD"
+      message:
+        type: string
+        example: "Provided HTTP method is invalid"
+
+  User:
+    type: object
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+      email:
+        type: string
+        format: email
+      gender:
+        type: string
+        enum: [MALE, FEMALE, OTHER]
+      role:
+        type: string
+        enum: [admin, user]
+      status:
+        type: string
+        enum: [active, inactive]
+      createdAt:
+        type: string
+        format: date-time
+      updatedAt:
+        type: string
+        format: date-time
+
+  CreateUser:
+    type: object
+    required: [name, email, password, gender]
+    properties:
+      name:
+        type: string
+      email:
+        type: string
+        format: email
+      password:
+        type: string
+        format: password
+      gender:
+        type: string
+        enum: [MALE, FEMALE, OTHER]
+      role:
+        type: string
+        enum: [admin, user]
+      status:
+        type: string
+        enum: [active, inactive]
+
+  UpdateUser:
+    type: object
+    properties:
+      name:
+        type: string
+      email:
+        type: string
+        format: email
+      password:
+        type: string
+        format: password
+      gender:
+        type: string
+        enum: [MALE, FEMALE, OTHER]
+      role:
+        type: string
+        enum: [admin, user]
+      status:
+        type: string
+        enum: [active, inactive]
+
+  Menu:
+    type: object
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+      description:
+        type: string
+      createdAt:
+        type: string
+        format: date-time
+      updatedAt:
+        type: string
+        format: date-time
+
+  Session:
+    type: object
+    properties:
+      id:
+        type: integer
+      userId:
+        type: integer
+      token:
+        type: string
+      createdAt:
+        type: string
+        format: date-time
+      expiresAt:
+        type: string
+        format: date-time

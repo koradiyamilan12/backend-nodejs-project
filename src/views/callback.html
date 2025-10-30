@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OAuth Callback</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial;
+      margin: 40px;
+    }
+
+    .card {
+      max-width: 680px;
+      margin: 0 auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .04);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+    }
+
+    p {
+      color: #6b7280;
+      margin-top: 0;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    code {
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+    }
+
+    a.btn,
+    button.btn {
+      display: inline-block;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      text-decoration: none;
+      background: white;
+      color: #111827;
+      cursor: pointer;
+    }
+
+    a.btn:hover,
+    button.btn:hover {
+      background: #f9fafb;
+    }
+
+    .highlight {
+      background: #eef2ff;
+      padding: 8px;
+      border-radius: 8px;
+      word-break: break-word;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>OAuth Callback</h1>
+    <p>This page handles both <code>code</code> (Google/Facebook) and <code>token</code> (JWT redirect) flows.</p>
+
+    <div id="result"></div>
+
+    <div style="margin-top: 16px;" class="row">
+      <a class="btn" href="/">Back to Login</a>
+      <a class="btn" href="/api/auth/verify" target="_blank">Open /api/auth/verify (no token)</a>
+      <button class="btn" id="copyBtn" style="display:none;">Copy Code</button>
+    </div>
+  </div>
+
+  <script>
+    function getQueryParam(name) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(name);
+    }
+
+    async function run() {
+      const token = getQueryParam('token');
+      const sessionId = getQueryParam('sessionId');
+      const code = getQueryParam('code');
+      const provider = (getQueryParam('provider') || '').toLowerCase();
+      const resultEl = document.getElementById('result');
+      const copyBtn = document.getElementById('copyBtn');
+
+      if (code) {
+        let providerLabel = 'OAuth';
+        let example = '';
+
+        if (provider === 'google') {
+          providerLabel = 'Google';
+          example = `{
+  "loginType": "GOOGLE",
+  "code": "${code}"
+}`;
+        } else if (provider === 'facebook') {
+          providerLabel = 'Facebook';
+          example = `{
+  "loginType": "FACEBOOK",
+  "code": "${code}"
+}`;
+        } else {
+          example = `{
+  "loginType": "UNKNOWN",
+  "code": "${code}"
+}`;
+        }
+
+        resultEl.innerHTML = `
+          <p><strong>${providerLabel} Authorization Code Received!</strong></p>
+          <div class="highlight"><code>${code}</code></div>
+          <p>Use this code in Postman body for ${providerLabel} login/signup:</p>
+          <pre>${example}</pre>
+        `;
+
+        copyBtn.style.display = 'inline-block';
+        copyBtn.onclick = () => {
+          navigator.clipboard.writeText(code);
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => (copyBtn.textContent = 'Copy Code'), 2000);
+        };
+        return;
+      }
+
+      if (token) {
+        localStorage.setItem('token', token);
+        if (sessionId) localStorage.setItem('sessionId', sessionId);
+
+        resultEl.innerHTML = `<p>Stored <strong>token</strong> found. Verifying...</p>`;
+
+        try {
+          const res = await fetch('/api/auth/verify', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          const data = await res.json();
+
+          resultEl.innerHTML = `
+            <p><strong>Verify status:</strong> ${res.ok ? 'OK' : 'FAILED'}</p>
+            <p><strong>Response:</strong></p>
+            <pre>${JSON.stringify(data, null, 2)}</pre>
+            <p><strong>Stored sessionId:</strong> ${localStorage.getItem('sessionId') || '(none)'}</p>
+          `;
+        } catch (e) {
+          resultEl.innerHTML = `<p style="color:#b91c1c">Verification failed: ${e?.message || e}</p>`;
+        }
+        return;
+      }
+
+      resultEl.innerHTML = '<p style="color:#b91c1c">No <code>token</code> or <code>code</code> found in URL.</p>';
+    }
+
+    run();
+  </script>
+</body>
+
+</html>

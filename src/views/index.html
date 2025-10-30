@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SSE Client</title>
+</head>
+
+<body>
+  <h1>Server-Sent Events</h1>
+  <div id="messages"></div>
+
+  <script>
+
+    const eventSource = new EventSource('http://localhost:3000/api/events');
+
+    eventSource.addEventListener('userCreated', (event) => {
+      const user = JSON.parse(event.data);
+
+      const messagesDiv = document.getElementById('messages');
+
+      const p = document.createElement('p');
+
+      p.textContent = `New User Name: ${user.name} ${new Date(user.createdAt).toLocaleTimeString()} Email: ${user.email}`;
+
+      messagesDiv.appendChild(p);
+    });
+
+    // const eventSource = new EventSource('http://localhost:3000/api/events');
+    // const messagesDiv = document.getElementById('messages');
+
+    // eventSource.addEventListener('updates', (event) => {
+    //   const data = JSON.parse(event.data);
+    //   const p = document.createElement('p');
+    //   p.textContent = `Received update: ${data.message} at ${new Date(data.timestamp).toLocaleTimeString()}`;
+    //   messagesDiv.appendChild(p);
+    // });
+
+    // Handle generic messages (if no 'event' field is specified on the server)
+    // eventSource.onmessage = (event) => {
+    //   // This would catch events without a specific 'event' key
+    //   console.log('Generic message:', event.data);
+    // };
+
+    eventSource.onerror = (error) => {
+      console.error('EventSource failed:', error);
+      eventSource.close();
+    };
+  </script>
+</body>
+
+</html>

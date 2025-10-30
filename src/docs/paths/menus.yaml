@@ -1,0 +1,124 @@
+menus:
+  get:
+    summary: Get all menus
+    tags: [Menus]
+    security:
+      - bearerAuth: []
+    responses:
+      "200":
+        description: List of menus
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '../components/schemas.yaml#/schemas/Menu'
+  post:
+    summary: Create a new menu
+    tags: [Menus]
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [name, description]
+            properties:
+              name:
+                type: string
+              description:
+                type: string
+
+menus-filter:
+  post:
+    summary: Filter menus
+    tags: [Menus]
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+    responses:
+      "200":
+        description: Filtered menus
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '../components/schemas.yaml#/schemas/Menu'
+
+menus-by-id:
+  get:
+    summary: Get menu by ID
+    tags: [Menus]
+    security:
+      - bearerAuth: []
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+    responses:
+      "200":
+        description: Menu found
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/Menu'
+      "404":
+        description: Menu not found
+  put:
+    summary: Update menu by ID
+    tags: [Menus]
+    security:
+      - bearerAuth: []
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+              description:
+                type: string
+    responses:
+      "200":
+        description: Menu updated
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/Menu'
+  delete:
+    summary: Delete menu by ID
+    tags: [Menus]
+    security:
+      - bearerAuth: []
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+    responses:
+      "200":
+        description: Menu deleted
+      "404":
+        description: Menu not found

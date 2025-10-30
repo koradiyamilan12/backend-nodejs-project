@@ -1,0 +1,65 @@
+openapi: 3.0.0
+info:
+  title: RTH Backend API
+  version: 1.0.0
+  description: Complete API documentation
+
+servers:
+  - url: http://localhost:3000/api
+
+paths:
+  # Third-Party API
+  /third-party-api/general:
+    $ref: './paths/third-party.yaml#/third-party-general'
+
+  # Users
+  /users:
+    $ref: './paths/users.yaml#/users'
+  /users/{id}:
+    $ref: './paths/users.yaml#/users-by-id'
+  /users/upsert:
+    $ref: './paths/users.yaml#/users-upsert'
+  /users/bulk-upsert:
+    $ref: './paths/users.yaml#/users-bulk-upsert'
+  /users/filter:
+    $ref: './paths/users.yaml#/users-filter'
+
+  # Auth
+  /auth/login:
+    $ref: './paths/auth.yaml#/auth-login'
+  /auth/logout:
+    $ref: './paths/auth.yaml#/auth-logout'
+  /auth/unblock:
+    $ref: './paths/auth.yaml#/auth-unblock'
+  /auth/verify:
+    $ref: './paths/auth.yaml#/auth-verify'
+
+  # Menus
+  /menus:
+    $ref: './paths/menus.yaml#/menus'
+  /menus/filter:
+    $ref: './paths/menus.yaml#/menus-filter'
+  /menus/{id}:
+    $ref: './paths/menus.yaml#/menus-by-id'
+
+  # Sessions
+  /sessions:
+    $ref: './paths/sessions.yaml#/sessions'
+  /sessions/{id}:
+    $ref: './paths/sessions.yaml#/sessions-by-id'
+
+  # Files
+  /file/pdf/upload:
+    $ref: './paths/files.yaml#/pdf-upload'
+  /file/pdf/download:
+    $ref: './paths/files.yaml#/pdf-download'
+  /file/excel/upload:
+    $ref: './paths/files.yaml#/excel-upload'
+  /file/excel/download:
+    $ref: './paths/files.yaml#/excel-download'
+
+components:
+  schemas:
+    $ref: './components/schemas.yaml#/schemas'
+  securitySchemes:
+    $ref: './components/security.yaml#/securitySchemes'

@@ -1,0 +1,136 @@
+pdf-upload:
+  post:
+    summary: Upload a PDF file
+    tags: [File]
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            properties:
+              file:
+                type: string
+                format: binary
+    responses:
+      '200':
+        description: PDF uploaded successfully
+
+pdf-download:
+  post:
+    summary: Generate and download PDF
+    tags: [File]
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [title, content, users]
+            properties:
+              title:
+                type: string
+                description: Title of the PDF
+              content:
+                type: string
+                description: Main content of the PDF
+              users:
+                type: array
+                items:
+                  type: object
+                  required: [id, name, age]
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      type: string
+                    age:
+                      type: integer
+            example:
+              title: "My Training Report"
+              content: "This PDF contains training schedule details."
+              users:
+                - id: 1
+                  name: "Milan"
+                  age: 28
+                - id: 2
+                  name: "Raj"
+                  age: 30
+                - id: 3
+                  name: "Ankit"
+                  age: 25
+    responses:
+      '200':
+        description: PDF generated and downloaded
+        content:
+          application/pdf:
+            schema:
+              type: string
+              format: binary
+
+excel-upload:
+  post:
+    summary: Upload an Excel file
+    tags: [File]
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            properties:
+              file:
+                type: string
+                format: binary
+    responses:
+      '200':
+        description: Excel uploaded successfully
+
+excel-download:
+  post:
+    summary: Generate and download Excel
+    tags: [File]
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [headers, rows]
+            properties:
+              headers:
+                type: array
+                items:
+                  type: string
+                description: Column headers for Excel file
+              rows:
+                type: array
+                items:
+                  type: array
+                  items:
+                    type: string
+                description: Rows of data
+            example:
+              headers: ["Name", "Age", "Email", "Currency"]
+              rows:
+                - ["Milan", 20, "a@a.com", 20]
+                - ["Bhvain", 20, "b@b.com", -5]
+                - ["Ankit", 22, "c@c.com", -12]
+                - ["test", 23, "h@h.com", 2]
+                - ["abc", 24, "t@t.com", 32]
+    responses:
+      '200':
+        description: Excel generated and downloaded
+        content:
+          application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+            schema:
+              type: string
+              format: binary
