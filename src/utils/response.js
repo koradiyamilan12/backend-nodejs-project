@@ -1,5 +1,5 @@
-const { StatusCodes } = require('http-status-codes');
-const { STATUS } = require('../constants/messages');
+const { StatusCodes } = require("http-status-codes");
+const { STATUS } = require("../constants/messages");
 
 function Response(statusCode, status, message) {
   this.statusCode = statusCode;
@@ -27,7 +27,7 @@ function getUpsertedResponse(created, createdMessage, updatedMessage) {
   return new Response(
     created ? StatusCodes.CREATED : StatusCodes.OK,
     created ? STATUS.CREATED : STATUS.OK,
-    created ? createdMessage : updatedMessage
+    created ? createdMessage : updatedMessage,
   );
 }
 

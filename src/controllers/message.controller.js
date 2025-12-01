@@ -1,14 +1,14 @@
 const {
   getMessagesByConversationIdService,
   createMessageService,
-} = require('../services/message.service');
+} = require("../services/message.service");
 
-const generalResponse = require('../utils/generalResponse');
-const { getOkResponse, getCreatedResponse } = require('../utils/response');
-const { SUCCESS_MESSAGES } = require('../constants/messages');
-const eventEmitter = require('../utils/eventManager');
+const generalResponse = require("../utils/generalResponse");
+const { getOkResponse, getCreatedResponse } = require("../utils/response");
+const { SUCCESS_MESSAGES } = require("../constants/messages");
+// const eventEmitter = require('../utils/eventManager');
 
-const getMessages = async (req, res, next) => {
+const getMessages = async(req, res, next) => {
   try {
     const messages = await getMessagesByConversationIdService(req.params.conversationId, req.user.id);
     return generalResponse(res, messages, getOkResponse(SUCCESS_MESSAGES.MESSAGES_FETCHED));
@@ -17,7 +17,7 @@ const getMessages = async (req, res, next) => {
   }
 };
 
-const createMessage = async (req, res, next) => {
+const createMessage = async(req, res, next) => {
   try {
     // Ensure senderId is provided from authenticated user
     const payload = { ...req.body, senderId: req.user.id };

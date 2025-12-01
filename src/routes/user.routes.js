@@ -2,12 +2,12 @@ const express = require("express");
 const router = express.Router();
 const userController = require("../controllers/user.controller");
 const authMiddleware = require("../middlewares/authMiddleware");
-const { createUser, getUsers, getUserById, updateUser, deleteUser, paginatedUsers, upsertUser, bulkUpsertUsers, } = userController;
+const { createUser, getUsers, getUserById, updateUser, deleteUser, paginatedUsers, upsertUser, bulkUpsertUsers } = userController;
 
 router.put("/bulk-upsert", authMiddleware, bulkUpsertUsers);
 
 router.get("/", authMiddleware, getUsers);
-router.post("/", authMiddleware, createUser);
+router.post("/", createUser);
 
 router.put("/upsert", authMiddleware, upsertUser);
 router.post("/filter", authMiddleware, paginatedUsers);

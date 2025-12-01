@@ -1,12 +1,12 @@
-const sessionRepository = require('../repository/sessionRepository');
-const { NotFoundError, BadRequestError } = require('../utils/errors');
-const { ERROR_MESSAGES } = require('../constants/messages');
+const sessionRepository = require("../repository/sessionRepository");
+const { NotFoundError, BadRequestError } = require("../utils/errors");
+const { ERROR_MESSAGES } = require("../constants/messages");
 
-const getAllSession = async () => {
+const getAllSession = async() => {
   return await sessionRepository.getAllSession();
 };
 
-const getSessionById = async (id) => {
+const getSessionById = async(id) => {
   if (!id) throw new BadRequestError(ERROR_MESSAGES.INVALID_ID);
 
   const session = await sessionRepository.getSessionById(id);
@@ -15,13 +15,13 @@ const getSessionById = async (id) => {
   return session;
 };
 
-const createSession = async (userId, expiresAt) => {
+const createSession = async(userId, expiresAt) => {
   if (!userId) throw new BadRequestError(ERROR_MESSAGES.USER_ID_REQUIRED);
 
   return await sessionRepository.createSession(userId, expiresAt);
 };
 
-const updateSession = async (id, data) => {
+const updateSession = async(id, data) => {
   if (!id) throw new BadRequestError(ERROR_MESSAGES.INVALID_ID);
 
   const updatedSession = await sessionRepository.updateSession(id, data);
@@ -30,7 +30,7 @@ const updateSession = async (id, data) => {
   return updatedSession;
 };
 
-const deleteSession = async (id) => {
+const deleteSession = async(id) => {
   if (!id) throw new BadRequestError(ERROR_MESSAGES.INVALID_ID);
 
   const deleted = await sessionRepository.deleteSession(id);
@@ -39,7 +39,7 @@ const deleteSession = async (id) => {
   return deleted;
 };
 
-const deleteExpiredSessions = async () => {
+const deleteExpiredSessions = async() => {
   return await sessionRepository.deleteExpiredSessions();
 };
 

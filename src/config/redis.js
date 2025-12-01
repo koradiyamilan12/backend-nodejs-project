@@ -1,8 +1,8 @@
-const { createClient } = require('redis');
-const logger = require('../config/logger');
+const { createClient } = require("redis");
+const logger = require("../config/logger");
 
 const client = createClient({
-  username: 'default',
+  username: "default",
   password: process.env.REDIS_PASSWORD,
   socket: {
     host: process.env.REDIS_HOST,
@@ -12,16 +12,16 @@ const client = createClient({
   },
 });
 
-client.on('error', (err) => {
-  logger.error('Redis Client Error %o', err);
+client.on("error", (err) => {
+  logger.error("Redis Client Error %o", err);
 });
 
-client.on('connect', () => {
-  logger.info('Connected to Redis');
+client.on("connect", () => {
+  logger.info("Connected to Redis");
 });
 
-client.on('reconnecting', () => {
-  logger.warn('Reconnecting to Redis...');
+client.on("reconnecting", () => {
+  logger.warn("Reconnecting to Redis...");
 });
 
 module.exports = client;

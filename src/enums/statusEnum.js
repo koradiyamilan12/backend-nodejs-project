@@ -1,6 +1,6 @@
 const statusEnum = {
   ACTIVE: "ACTIVE",
-  BLOCKED: "BLOCKED"
-}
+  BLOCKED: "BLOCKED",
+};
 
 module.exports = statusEnum;

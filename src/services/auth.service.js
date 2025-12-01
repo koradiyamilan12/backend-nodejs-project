@@ -1,6 +1,6 @@
 const { BadRequestError, ForbiddenError } = require("../utils/errors");
 const { ERROR_MESSAGES, EMAIL_MESSAGES } = require("../constants/messages");
-const { getUserByEmail, updateUser, unblockUserRepo, createUser } = require("../repository/authRepository");
+const { getUserByEmail, updateUser, unblockUserRepo, createUser, getUserById } = require("../repository/authRepository");
 const { getConfigValue } = require("./config.service");
 const { comparePassword } = require("../utils/hashPassword");
 const { generateToken } = require("../utils/jwt");
@@ -12,6 +12,10 @@ const logger = require("../config/logger");
 const axios = require("axios");
 const loginTypeEnum = require("../enums/loginTypeEnum");
 const signupTypes = require("../enums/signupTypes");
+const { URLSearchParams } = require("url");
+const passport = require("passport");
+// const FacebookStrategy = require("passport-facebook");
+const FacebookStrategy = require("passport-facebook").Strategy;
 // const { sendPdfMail } = require("../producers/pdfMailProducer");
 
 const loginService = async ({ email, password }) => {
@@ -44,11 +48,11 @@ const loginService = async ({ email, password }) => {
   const token = generateToken(
     {
       id: user.id,
-      role: user.role
+      role: user.role,
     },
     {
-      expiresIn: expiresInHours * 3600
-    }
+      expiresIn: expiresInHours * 3600,
+    },
   );
 
   const session = await createSession(user.id, expiresAt);
@@ -82,7 +86,7 @@ const logoutService = async (sessionId) => {
   await logoutSession(sessionId,
     {
       isActive: false,
-      logoutAt: new Date()
+      logoutAt: new Date(),
     });
   return { data: null };
 };
@@ -104,11 +108,11 @@ const FRONTEND_REDIRECT_URL = process.env.FRONTEND_REDIRECT_URL || "/callback.ht
 
 const googleLoginService = () => {
   return `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(
-    CLIENT_ID
+    CLIENT_ID,
   )}&redirect_uri=${encodeURIComponent(
-    REDIRECT_URI
+    REDIRECT_URI,
   )}&response_type=code&scope=${encodeURIComponent(
-    "profile email"
+    "profile email",
   )}&access_type=offline&prompt=consent`;
 };
 
@@ -129,8 +133,8 @@ const googleLoginCallbackService = async (code) => {
       "https://oauth2.googleapis.com/token",
       tokenBody,
       {
-        headers: { "Content-Type": "application/x-www-form-urlencoded" }
-      }
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      },
     );
 
     const { access_token } = tokenData;
@@ -140,8 +144,8 @@ const googleLoginCallbackService = async (code) => {
     const { data: profile } = await axios.get(
       "https://www.googleapis.com/oauth2/v1/userinfo?alt=json",
       {
-        headers: { Authorization: `Bearer ${access_token}` }
-      }
+        headers: { Authorization: `Bearer ${access_token}` },
+      },
     );
 
     logger.info("Google profile: %o", JSON.stringify(profile));
@@ -163,14 +167,14 @@ const googleLoginCallbackService = async (code) => {
     // }
 
     if (!user) {
-      let password = Math.random().toString(36).slice(-8);
+      const password = Math.random().toString(36).slice(-8);
 
       await createUser({
         name: profile?.name,
         email: profile?.email,
         password: password,
-        gender: 'MALE',
-        providedBy: 'GOOGLE'
+        gender: "MALE",
+        providedBy: "GOOGLE",
       });
       logger.info(`New Google user created: ${email}`);
     }
@@ -183,18 +187,18 @@ const googleLoginCallbackService = async (code) => {
     const token = generateToken(
       {
         id: user?.id,
-        role: user?.role
+        role: user?.role,
       },
       {
-        expiresIn: expiresInHours * 3600
-      }
+        expiresIn: expiresInHours * 3600,
+      },
     );
 
     const session = await createSession(user.id, expiresAt);
 
     // Redirect to frontend
     return `${FRONTEND_REDIRECT_URL}?token=${encodeURIComponent(
-      token
+      token,
     )}&sessionId=${encodeURIComponent(session.id)}`;
   } catch (err) {
     logger.error("Google OAuth failed: %o", err);
@@ -208,9 +212,9 @@ const FACEBOOK_REDIRECT_URI = process.env.FACEBOOK_REDIRECT_URI;
 
 const facebookLoginService = () => {
   const fbAuthUrl = `https://www.facebook.com/v18.0/dialog/oauth?client_id=${encodeURIComponent(
-    FACEBOOK_CLIENT_ID
+    FACEBOOK_CLIENT_ID,
   )}&redirect_uri=${encodeURIComponent(
-    FACEBOOK_REDIRECT_URI
+    FACEBOOK_REDIRECT_URI,
   )}&scope=${encodeURIComponent("email,public_profile")}&response_type=code`;
   return fbAuthUrl;
 };
@@ -229,7 +233,7 @@ const facebookLoginCallbackService = async (code) => {
 
     // Fetch user profile
     const { data: profile } = await axios.get(
-      `https://graph.facebook.com/me?fields=id,name,email,picture.type(large)&access_token=${access_token}`
+      `https://graph.facebook.com/me?fields=id,name,email,picture.type(large)&access_token=${access_token}`,
     );
 
     logger.info("Facebook profile: %o", JSON.stringify(profile));
@@ -238,12 +242,6 @@ const facebookLoginCallbackService = async (code) => {
     if (!email) {
       return `${FRONTEND_REDIRECT_URL}?status=error&message=missing_email`;
     }
-
-    //  Facebook profile: '{
-    //  "id":"122099650755091641",
-    //  "name":"Test Id",
-    //  "email":"t97245805@gmail.com",
-    //  "picture":{"data":{"height":200,"is_silhouette":true,"url":"https://scontent.fjga1-1.fna.fbcdn.net/v/t1.30497-1/84628273_176159830277856_972693363922829312_n.jpg?stp=c379.0.1290.1290a_dst-jpg_s200x200_tt6&_nc_cat=1&ccb=1-7&_nc_sid=7565cd&_nc_ohc=kErnloYxA2sQ7kNvwHd9FIk&_nc_oc=AdkyEZ7f_4VaXLymlEX_i8X-8_oBB3F5JhBur7tgXTkTTgM9Q64dxbGqBz60tQHc9GPaCVEyKlg4cpueCZvKt0nv&_nc_zt=24&_nc_ht=scontent.fjga1-1.fna&edm=AP4hL3IEAAAA&oh=00_AfcAN7b2XvfrcJw049U5kVMRzOgFyLX5qPafOxRIhGbYRw&oe=6927DED9","width":200}}}'
 
     // Check if user exists
     let user = await getUserByEmail(email);
@@ -254,9 +252,9 @@ const facebookLoginCallbackService = async (code) => {
         email,
         password: randomPassword,
         gender: "MALE",
-        providedBy: 'FACEBOOK'
+        providedBy: "FACEBOOK",
       });
-      logger.info(`New Facebook user created: ${email}`);
+      logger.info(`New Facebook user created: ${email},${passport}`);
     }
 
     // Generate JWT & Session
@@ -264,13 +262,13 @@ const facebookLoginCallbackService = async (code) => {
     const expiresAt = new Date(Date.now() + expiresInHours * 3600 * 1000);
     const token = generateToken(
       { id: user.id, role: user.role },
-      { expiresIn: expiresInHours * 3600 }
+      { expiresIn: expiresInHours * 3600 },
     );
     const session = await createSession(user.id, expiresAt);
 
     // Redirect with token/session to frontend
     return `${FRONTEND_REDIRECT_URL}?status=success&token=${encodeURIComponent(
-      token
+      token,
     )}&sessionId=${encodeURIComponent(session.id)}`;
   } catch (err) {
     logger.error("Facebook OAuth failed: %o", err);
@@ -308,13 +306,13 @@ const allTypesSignupService = async ({ name, email, password, gender, code, sign
     const tokenRes = await axios.post(
       "https://oauth2.googleapis.com/token",
       new URLSearchParams({
-        client_id: GOOGLE_CLIENT_ID,
-        client_secret: GOOGLE_CLIENT_SECRET,
+        client_id: CLIENT_ID,
+        client_secret: CLIENT_SECRET,
         code,
-        redirect_uri: GOOGLE_REDIRECT_URI,
+        redirect_uri: REDIRECT_URI,
         grant_type: "authorization_code",
       }),
-      { headers: { "Content-Type": "application/x-www-form-urlencoded" } }
+      { headers: { "Content-Type": "application/x-www-form-urlencoded" } },
     );
 
     const { access_token } = tokenRes.data;
@@ -323,7 +321,7 @@ const allTypesSignupService = async ({ name, email, password, gender, code, sign
 
     const { data: profile } = await axios.get(
       "https://www.googleapis.com/oauth2/v1/userinfo?alt=json",
-      { headers: { Authorization: `Bearer ${access_token}` } }
+      { headers: { Authorization: `Bearer ${access_token}` } },
     );
 
     if (!profile.email)
@@ -354,7 +352,7 @@ const allTypesSignupService = async ({ name, email, password, gender, code, sign
       throw new BadRequestError("Failed to obtain Facebook access token");
 
     const { data: profile } = await axios.get(
-      `https://graph.facebook.com/me?fields=id,name,email,picture.type(large)&access_token=${access_token}`
+      `https://graph.facebook.com/me?fields=id,name,email,picture.type(large)&access_token=${access_token}`,
     );
 
     if (!profile.email)
@@ -380,6 +378,11 @@ const allTypesSignupService = async ({ name, email, password, gender, code, sign
     providedBy: user.providedBy,
   };
 };
+
+
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+const GOOGLE_CLIENT_SECRET = process.env.GOOGLE;
+const GOOGLE_REDIRECT_URI = process.env.GOOGLE_REDIRECT_URI;
 
 const alltypesLoginService = async ({ email, password, code, loginType }) => {
   if (!loginType) throw new BadRequestError("loginType is required");
@@ -414,7 +417,7 @@ const alltypesLoginService = async ({ email, password, code, loginType }) => {
         redirect_uri: GOOGLE_REDIRECT_URI,
         grant_type: "authorization_code",
       }),
-      { headers: { "Content-Type": "application/x-www-form-urlencoded" } }
+      { headers: { "Content-Type": "application/x-www-form-urlencoded" } },
     );
 
     const { access_token } = tokenRes.data;
@@ -423,7 +426,7 @@ const alltypesLoginService = async ({ email, password, code, loginType }) => {
 
     const { data: profile } = await axios.get(
       "https://www.googleapis.com/oauth2/v1/userinfo?alt=json",
-      { headers: { Authorization: `Bearer ${access_token}` } }
+      { headers: { Authorization: `Bearer ${access_token}` } },
     );
 
     if (!profile.email)
@@ -447,7 +450,7 @@ const alltypesLoginService = async ({ email, password, code, loginType }) => {
       throw new BadRequestError("Failed to obtain Facebook access token");
 
     const { data: profile } = await axios.get(
-      `https://graph.facebook.com/me?fields=id,name,email,picture.type(large)&access_token=${access_token}`
+      `https://graph.facebook.com/me?fields=id,name,email,picture.type(large)&access_token=${access_token}`,
     );
 
     if (!profile.email)
@@ -464,7 +467,7 @@ const alltypesLoginService = async ({ email, password, code, loginType }) => {
 
   const token = generateToken(
     { id: user.id, email: user.email, role: user.role },
-    { expiresIn: expiresInHours * 3600 }
+    { expiresIn: expiresInHours * 3600 },
   );
 
   const session = await createSession(user.id, expiresAt);
@@ -490,5 +493,5 @@ module.exports = {
   facebookLoginService,
   facebookLoginCallbackService,
   allTypesSignupService,
-  alltypesLoginService
+  alltypesLoginService,
 };

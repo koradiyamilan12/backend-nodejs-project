@@ -3,7 +3,7 @@ const { MailError } = require("../../utils/errors");
 const { ERROR_MESSAGES } = require("../../constants/messages");
 const validator = require("validator");
 
-const sendMail = async ({ to, subject, html, text, attachments }) => {
+const sendMail = async({ to, subject, html, text, attachments }) => {
 
   if (!to || !validator.isEmail(to)) {
     throw new MailError(ERROR_MESSAGES.INVALID_EMAIL);

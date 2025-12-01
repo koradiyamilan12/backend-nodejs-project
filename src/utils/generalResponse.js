@@ -1,9 +1,9 @@
 const generalResponse = (res, result, Status) => {
   const response = {
     data: result,
-    status: Status
+    status: Status,
   };
   res.json(response);
-}
+};
 
 module.exports = generalResponse;

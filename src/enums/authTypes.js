@@ -1,7 +1,7 @@
 const authTypes = {
-  GOOGLE: 'google',
-  FACEBOOK: 'facebook',
-  NORMAL: 'normal',
-}
+  GOOGLE: "google",
+  FACEBOOK: "facebook",
+  NORMAL: "normal",
+};
 
 module.exports = authTypes;

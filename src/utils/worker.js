@@ -1,13 +1,13 @@
 const logger = require("../config/logger");
 const { connect } = require("../config/rabbitmq");
 
-const startWorker = async (queueName, processMessage) => {
+const startWorker = async(queueName, processMessage) => {
   const channel = await connect(queueName, true);
   channel.prefetch(1);
 
   logger.info(`Worker listening on ${queueName}...`);
 
-  channel.consume(queueName, async (msg) => {
+  channel.consume(queueName, async(msg) => {
     if (!msg) return;
 
     try {
@@ -21,7 +21,7 @@ const startWorker = async (queueName, processMessage) => {
     }
   });
 
-  process.on("SIGINT", async () => {
+  process.on("SIGINT", async() => {
     logger.info(`Stopping worker ${queueName}...`);
     await channel.close();
     await channel.connection.close();

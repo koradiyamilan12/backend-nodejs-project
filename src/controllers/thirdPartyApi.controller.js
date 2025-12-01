@@ -18,7 +18,7 @@ const {
 const safeData = require("../utils/safeData");
 const { SUCCESS_MESSAGES } = require("../constants/messages");
 
-const getPosts = async (req, res, next) => {
+const getPosts = async(req, res, next) => {
   try {
     const response = await getAllPostsService();
     const products = response?.data || response;
@@ -28,7 +28,7 @@ const getPosts = async (req, res, next) => {
   }
 };
 
-const getPostById = async (req, res, next) => {
+const getPostById = async(req, res, next) => {
   try {
     const response = await getPostByIdService(req.params.id);
     const product = response?.data || response; // extract actual data
@@ -38,7 +38,7 @@ const getPostById = async (req, res, next) => {
   }
 };
 
-const createPost = async (req, res, next) => {
+const createPost = async(req, res, next) => {
   try {
     const response = await createNewPostService(req.body, req?.user?.id);
     const product = response?.data || response;
@@ -48,7 +48,7 @@ const createPost = async (req, res, next) => {
   }
 };
 
-const updatePost = async (req, res, next) => {
+const updatePost = async(req, res, next) => {
   try {
     const result = await updatePostService(req.params.id, req.body);
 
@@ -57,7 +57,7 @@ const updatePost = async (req, res, next) => {
     return generalResponse(
       res,
       safeData(product),
-      getUpdatedResponse(SUCCESS_MESSAGES.PRODUCT_UPDATED)
+      getUpdatedResponse(SUCCESS_MESSAGES.PRODUCT_UPDATED),
     );
   } catch (err) {
     next(err);
@@ -65,7 +65,7 @@ const updatePost = async (req, res, next) => {
 };
 
 
-const deletePost = async (req, res, next) => {
+const deletePost = async(req, res, next) => {
   try {
     await deletePostService(req.params.id);
     return generalResponse(res, null, getDeletedResponse(SUCCESS_MESSAGES.PRODUCT_DELETED));
@@ -74,14 +74,14 @@ const deletePost = async (req, res, next) => {
   }
 };
 
-const sendApiRequest = async (req, res, next) => {
+const sendApiRequest = async(req, res, next) => {
   try {
     const data = await makeApiRequest(req.body);
 
     return generalResponse(
       res,
       data,
-      getOkResponse(SUCCESS_MESSAGES.API_REQUEST_SUCCESS)
+      getOkResponse(SUCCESS_MESSAGES.API_REQUEST_SUCCESS),
     );
   } catch (err) {
     next(err);
@@ -94,5 +94,5 @@ module.exports = {
   getPostById,
   updatePost,
   deletePost,
-  sendApiRequest
+  sendApiRequest,
 };

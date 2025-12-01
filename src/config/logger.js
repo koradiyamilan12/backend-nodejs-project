@@ -15,7 +15,7 @@ const baseLogger = winston.createLogger({
   format: winston.format.combine(
     winston.format.splat(),
     winston.format.simple(),
-    winston.format.json()
+    winston.format.json(),
   ),
   transports: [
     new (winston.transports.Console)({
@@ -26,7 +26,7 @@ const baseLogger = winston.createLogger({
         winston.format.json(),
         winston.format.printf(({ timestamp, level, message, meta }) => {
           return `${timestamp} - ${level}: ${message} ${meta || ""}`;
-        })
+        }),
       ),
     }),
     new winston.transports.File({
@@ -37,7 +37,7 @@ const baseLogger = winston.createLogger({
         winston.format.json(),
         winston.format.printf(({ timestamp, level, message, meta }) => {
           return `${timestamp} - ${level}: ${message} ${meta || ""}`;
-        })
+        }),
       ),
     }),
   ],

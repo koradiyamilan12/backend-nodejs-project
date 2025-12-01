@@ -13,7 +13,7 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-const sendMail = async (mailOptions) => { 
+const sendMail = async(mailOptions) => { 
   try {
     return await transporter.sendMail({
       from: `${process.env.EMAIL_FROM_NAME || "App Team"} <${process.env.EMAIL_USER}>`,

@@ -1,6 +1,6 @@
-const CustomError = require('./customError');
-const { StatusCodes } = require('http-status-codes');
-const { ERROR_MESSAGES } = require('../constants/messages');
+const CustomError = require("./customError");
+const { StatusCodes } = require("http-status-codes");
+const { ERROR_MESSAGES } = require("../constants/messages");
 
 class NotFoundError extends CustomError {
   constructor(message = ERROR_MESSAGES.USER_NOT_FOUND, details) {
@@ -38,11 +38,18 @@ class ThirdpartyError extends CustomError {
   }
 }
 
+const AwsUploadError = class extends CustomError {
+  constructor(message = ERROR_MESSAGES.AWS_UPLOAD_ERROR, details) {
+    super(message, StatusCodes.INTERNAL_SERVER_ERROR, details);
+  }
+};
+
 module.exports = {
   NotFoundError,
   BadRequestError,
   UnauthorizedError,
   ForbiddenError,
   MailError,
-  ThirdpartyError
+  ThirdpartyError,
+  AwsUploadError,
 };

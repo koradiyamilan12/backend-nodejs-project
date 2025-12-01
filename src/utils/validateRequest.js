@@ -13,7 +13,7 @@ function validateRequestConfig(config) {
 
   if (!config.method || !Object.values(HttpMethod).includes(config.method)) {
     throw new ThirdpartyError(
-      ERROR_MESSAGES.INVALID_METHOD + Object.values(HttpMethod).join(", ")
+      ERROR_MESSAGES.INVALID_METHOD + Object.values(HttpMethod).join(", "),
     );
   }
 

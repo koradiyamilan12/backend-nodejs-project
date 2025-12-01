@@ -1,30 +1,30 @@
-const { Session, User } = require('../models/index');
+const { Session, User } = require("../models/index");
 
-const getAllSessions = async () => {
+const getAllSessions = async() => {
   return await Session.findAll({
     where: { isDeleted: false },
     include: [{
       model: User,
-      as: 'user',
-      attributes: ['id', 'name', 'email'],
+      as: "user",
+      attributes: ["id", "name", "email"],
       where: { isDeleted: false },
     }],
   });
 };
 
-const getSessionById = async (id) => {
+const getSessionById = async(id) => {
   return await Session.findOne({
     where: { id, isDeleted: false },
     include: [{
       model: User,
-      as: 'user',
-      attributes: ['id', 'name', 'email'],
-      where: { isDeleted: false }
+      as: "user",
+      attributes: ["id", "name", "email"],
+      where: { isDeleted: false },
     }],
   });
 };
 
-const createSession = async (userId, expiresAt) => {
+const createSession = async(userId, expiresAt) => {
   return await Session.create({
     userId,
     loginAt: new Date(),
@@ -34,7 +34,7 @@ const createSession = async (userId, expiresAt) => {
   });
 };
 
-const updateSession = async (id, data) => {
+const updateSession = async(id, data) => {
   const [count, [updatedSession]] = await Session.update(data, {
     where: { id, isDeleted: false },
     returning: true,
@@ -42,11 +42,11 @@ const updateSession = async (id, data) => {
   return count ? updatedSession : null;
 };
 
-const logoutSession = async (id) => {
+const logoutSession = async(id) => {
   const logoutAt = new Date();
   const [count, [updatedSession]] = await Session.update(
     { logoutAt, isActive: false, isDeleted: true },
-    { where: { id }, returning: true }
+    { where: { id }, returning: true },
   );
   return count ? updatedSession : null;
 };

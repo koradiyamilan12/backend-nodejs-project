@@ -4,7 +4,7 @@ const { ERROR_MESSAGES } = require("../constants/messages");
 
 const configCache = {};
 
-const loadConfigsToCache = async () => {
+const loadConfigsToCache = async() => {
   const configs = await getAllConfigs();
   configs.map(c => {
     configCache[c.key] = c.value;
@@ -12,7 +12,7 @@ const loadConfigsToCache = async () => {
   return configCache;
 };
 
-const getConfigValue = async (key) => {
+const getConfigValue = async(key) => {
 
   if (configCache[key]) {
     return configCache[key];
@@ -27,7 +27,7 @@ const getConfigValue = async (key) => {
   return "5";
 };
 
-const updateConfigs = async (data) => {
+const updateConfigs = async(data) => {
   const configs = Object.entries(data).map(([key, value]) => {
     if (value === undefined || value === null || value === "") {
       throw new BadRequestError(ERROR_MESSAGES.ALL_FIELDS_REQUIRED);

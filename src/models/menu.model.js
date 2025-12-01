@@ -1,8 +1,8 @@
-const { DataTypes } = require('sequelize');
+const { DataTypes } = require("sequelize");
 
 module.exports = (sequelize) => {
   return sequelize.define(
-    'menus',
+    "menus",
     {
       id: {
         type: DataTypes.INTEGER,
@@ -33,48 +33,48 @@ module.exports = (sequelize) => {
     {
       timestamps: true,
       paranoid: true,
-      tableName: 'menus',
+      tableName: "menus",
       indexes: [
         {
           // B-Tree index on itemName
           // Best for equality and range queries (e.g., WHERE itemName = 'Burger')
-          name: 'idx_itemName_btree',
-          fields: ['itemName'],
-          using: 'BTREE',
+          name: "idx_itemName_btree",
+          fields: ["itemName"],
+          using: "BTREE",
         },
         {
           // Hash index on price
           // Efficient for exact match queries (e.g., WHERE price = 9.99)
           // Not suitable for range queries (e.g., price > 10)
-          name: 'idx_price_hash',
-          fields: ['price'],
-          using: 'HASH',
+          name: "idx_price_hash",
+          fields: ["price"],
+          using: "HASH",
         },
         {
           // GIST index for full-text search on itemDescription
           // Supports operations like text search and ranking
           // Useful for queries like WHERE to_tsvector('english', itemDescription) @@ to_tsquery('pizza')
-          name: 'idx_itemDescription_gist',
-          fields: [sequelize.literal(`to_tsvector('english', "itemDescription")`)],
-          using: 'GIST',
+          name: "idx_itemDescription_gist",
+          fields: [sequelize.literal("to_tsvector('english', \"itemDescription\")")],
+          using: "GIST",
         },
         {
           // GIN index for full-text search on itemDescription
           // Faster than GIST for large text columns with lots of words
           // Ideal for full-text search queries
-          name: 'idx_itemDescription_gin',
-          fields: [sequelize.literal(`to_tsvector('english', "itemDescription")`)],
-          using: 'GIN',
+          name: "idx_itemDescription_gin",
+          fields: [sequelize.literal("to_tsvector('english', \"itemDescription\")")],
+          using: "GIN",
         },
         {
           // BRIN index on createdAt
           // Best for very large tables with chronological data
           // Great for queries like WHERE createdAt BETWEEN '2025-01-01' AND '2025-09-01'
-          name: 'idx_createdAt_brin',
-          fields: ['createdAt'],
-          using: 'BRIN',
+          name: "idx_createdAt_brin",
+          fields: ["createdAt"],
+          using: "BRIN",
         },
       ],
-    }
+    },
   );
 };

@@ -3,7 +3,7 @@ const sendMail = require("./mailService");
 
 // Generate a PDF Buffer from HTML using Puppeteer
 
-const generatePdfBuffer = async (htmlContent) => {
+const generatePdfBuffer = async(htmlContent) => {
   const browser = await puppeteer.launch({ headless: "new" });
   const page = await browser.newPage();
 
@@ -22,7 +22,7 @@ const generatePdfBuffer = async (htmlContent) => {
 
 // Send an email with PDF attachment generated from HTML
 
-const sendPdfMail = async (user, htmlContent) => {
+const sendPdfMail = async(user, htmlContent) => {
   const pdfBuffer = await generatePdfBuffer(htmlContent);
 
   await sendMail({

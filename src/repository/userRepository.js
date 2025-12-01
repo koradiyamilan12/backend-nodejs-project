@@ -1,21 +1,21 @@
-const { Op } = require('sequelize');
-const { User, Menu, sequelize } = require('../models');
-const bcrypt = require('bcrypt');
-const logger = require('../config/logger');
-const { getCache, setCache, invalidateUserCaches, invalidateCacheKey } = require('../utils/cache');
-const redisClient = require('../config/redis');
+const { Op } = require("sequelize");
+const { User, Menu, sequelize } = require("../models");
+const bcrypt = require("bcrypt");
+const logger = require("../config/logger");
+const { getCache, setCache, invalidateUserCaches, invalidateCacheKey } = require("../utils/cache");
+const redisClient = require("../config/redis");
 
 const menuInclude = {
   model: Menu,
-  as: 'menus',
+  as: "menus",
   required: false,
-  on: sequelize.literal(`"menus"."id" = ANY("User"."menuIds")`),
+  on: sequelize.literal("\"menus\".\"id\" = ANY(\"User\".\"menuIds\")"),
   where: { isDeleted: false },
 };
 
 // Fetch all users
-const getAllUsers = async () => {
-  const key = 'users:all';
+const getAllUsers = async() => {
+  const key = "users:all";
   const cachedUsers = await getCache(key);
   if (cachedUsers) return cachedUsers;
 
@@ -29,7 +29,7 @@ const getAllUsers = async () => {
 };
 
 // Create user
-const createUser = async (data) => {
+const createUser = async(data) => {
   const newUser = await User.create(data);
 
   // Invalidate caches
@@ -43,7 +43,7 @@ const createUser = async (data) => {
 };
 
 // Get user by ID
-const getUserById = async (id) => {
+const getUserById = async(id) => {
   const key = `user:${id}`;
   const cachedUser = await getCache(key);
   if (cachedUser) return cachedUser;
@@ -58,7 +58,7 @@ const getUserById = async (id) => {
 };
 
 // Get user by email
-const getUserByEmail = async (email) => {
+const getUserByEmail = async(email) => {
   const key = `user:email:${email}`;
   const cachedUser = await getCache(key);
   if (cachedUser) return cachedUser;
@@ -72,9 +72,9 @@ const getUserByEmail = async (email) => {
 };
 
 // Update user
-const updateUser = async (id, data) => {
+const updateUser = async(id, data) => {
   try {
-    const [count, [updatedUser]] = await User.update(data, {
+    const [, [updatedUser]] = await User.update(data, {
       where: { id },
       returning: true,
     });
@@ -86,7 +86,7 @@ const updateUser = async (id, data) => {
     await setCache(`user:email:${updatedUser.email}`, updatedUser);
 
     // Invalidate search & list caches
-    const keys = await redisClient.keys('users:*');
+    const keys = await redisClient.keys("users:*");
     if (keys.length) await redisClient.del(keys);
 
     return updatedUser;
@@ -97,7 +97,7 @@ const updateUser = async (id, data) => {
 };
 
 // Soft delete user
-const deleteUser = async (id) => {
+const deleteUser = async(id) => {
   try {
     await User.update({ isDeleted: true }, { where: { id } });
 
@@ -113,7 +113,7 @@ const deleteUser = async (id) => {
 };
 
 // Paginated users with caching
-const paginatedUsersRepo = async ({ filter = {}, sort = {}, page = {} }) => {
+const paginatedUsersRepo = async({ filter = {}, sort = {}, page = {} }) => {
   const cacheKey = `users:filter:${JSON.stringify(filter)}:sort:${JSON.stringify(sort)}:page:${JSON.stringify(page)}`;
 
   const cachedResult = await getCache(cacheKey);
@@ -131,7 +131,7 @@ const paginatedUsersRepo = async ({ filter = {}, sort = {}, page = {} }) => {
     ];
   }
 
-  const order = [[sort.sortBy || 'id', sort.orderBy || 'ASC']];
+  const order = [[sort.sortBy || "id", sort.orderBy || "ASC"]];
   const limit = page.pageLimit || 10;
   const offset = (page.pageNumber || 0) * limit;
 
@@ -155,7 +155,7 @@ const paginatedUsersRepo = async ({ filter = {}, sort = {}, page = {} }) => {
 };
 
 // Upsert user (create or update)
-const upsertUserRepo = async (data) => {
+const upsertUserRepo = async(data) => {
   await User.upsert(data, { returning: true });
 
   const user = await User.findOne({ where: { email: data.email } });
@@ -168,14 +168,14 @@ const upsertUserRepo = async (data) => {
 };
 
 // Bulk upsert users
-const bulkUpsertUsersRepo = async (usersData) => {
+const bulkUpsertUsersRepo = async(usersData) => {
   if (!Array.isArray(usersData) || usersData.length === 0) return [];
 
   // Deduplicate
   const uniqueUsersData = Array.from(new Map(usersData.map(u => [u.email, u])).values());
 
   // Hash passwords
-  const usersWithHashed = await Promise.all(uniqueUsersData.map(async (user) => ({
+  const usersWithHashed = await Promise.all(uniqueUsersData.map(async(user) => ({
     ...user,
     password: await bcrypt.hash(user.password, 10),
   })));
@@ -196,7 +196,7 @@ const bulkUpsertUsersRepo = async (usersData) => {
 
     if (toUpdate.length)
       await User.bulkCreate(toUpdate, {
-        updateOnDuplicate: ['name', 'password', 'gender', 'updatedAt', 'isDeleted'],
+        updateOnDuplicate: ["name", "password", "gender", "updatedAt", "isDeleted"],
         transaction: t,
       });
 
@@ -204,10 +204,10 @@ const bulkUpsertUsersRepo = async (usersData) => {
       await User.bulkCreate(toCreate, { transaction: t });
 
     await t.commit();
-    logger.info('Bulk upsert completed');
+    logger.info("Bulk upsert completed");
   } catch (error) {
     await t.rollback();
-    logger.error('Bulk upsert failed:', error);
+    logger.error("Bulk upsert failed:", error);
     throw error;
   }
 

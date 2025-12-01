@@ -1,8 +1,8 @@
-const { DataTypes } = require('sequelize');
+const { DataTypes } = require("sequelize");
 
 module.exports = (sequelize) => {
   return sequelize.define(
-    'sessions',
+    "sessions",
     {
       id: {
         type: DataTypes.INTEGER,
@@ -13,11 +13,11 @@ module.exports = (sequelize) => {
         type: DataTypes.INTEGER,
         allowNull: false,
         references: {
-          model: 'users',
-          key: 'id',
+          model: "users",
+          key: "id",
         },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE',
+        onUpdate: "CASCADE",
+        onDelete: "CASCADE",
       },
       isDeleted: {
         type: DataTypes.BOOLEAN,
@@ -45,11 +45,11 @@ module.exports = (sequelize) => {
     {
       timestamps: true,
       paranoid: true,
-      tableName: 'sessions',
+      tableName: "sessions",
       indexes: [
-        { fields: ['userId'] },
-        { fields: ['isActive'] },
+        { fields: ["userId"] },
+        { fields: ["isActive"] },
       ],
-    }
+    },
   );
 };

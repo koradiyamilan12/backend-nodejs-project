@@ -1,5 +1,5 @@
-const CustomError = require('../utils/customError');
-const generalResponse = require('../utils/generalResponse');
+// const CustomError = require("../utils/customError");
+const generalResponse = require("../utils/generalResponse");
 const {
   getInvalidRequestResponse,
   getInternalServerErrorResponse,
@@ -7,19 +7,19 @@ const {
   unauthorizedResponse,
   forbiddenResponse,
   mailErrorResponse,
-  thirdpartyErrorResponse
-} = require('../utils/response');
-const { ERROR_MESSAGES } = require('../constants/messages');
+  thirdpartyErrorResponse,
+} = require("../utils/response");
+const { ERROR_MESSAGES } = require("../constants/messages");
 const {
   BadRequestError,
   NotFoundError,
   UnauthorizedError,
   ForbiddenError,
   MailError,
-  ThirdpartyError
-} = require('../utils/errors');
+  ThirdpartyError,
+  AwsUploadError,
+} = require("../utils/errors");
 
-// Replace console with a proper logger in production (Winston/Pino)
 const logger = console;
 
 const errorResponseMap = new Map([
@@ -28,20 +28,18 @@ const errorResponseMap = new Map([
   [UnauthorizedError, unauthorizedResponse],
   [ForbiddenError, forbiddenResponse],
   [MailError, mailErrorResponse],
-  [ThirdpartyError, thirdpartyErrorResponse]
+  [ThirdpartyError, thirdpartyErrorResponse],
+  [AwsUploadError, getInternalServerErrorResponse],
 ]);
 
-/**
- * Express reusable error-handling middleware
- */
 function errorHandler(err, req, res, next) {
-  // Log error details for debugging
+
   logger.error({
     message: err.message,
     stack: err.stack,
     details: err.details || null,
     path: req.originalUrl,
-    method: req.method
+    method: req.method,
   });
 
   for (const [ErrorClass, responseFn] of errorResponseMap.entries()) {
@@ -50,9 +48,8 @@ function errorHandler(err, req, res, next) {
     }
   }
 
-  // Fallback for unexpected errors
   return generalResponse(
-    res, null, getInternalServerErrorResponse(err?.message || ERROR_MESSAGES.SERVER_ERROR)
+    res, null, getInternalServerErrorResponse(err?.message || ERROR_MESSAGES.SERVER_ERROR),
   );
 }
 

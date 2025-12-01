@@ -1,6 +1,6 @@
-const { Sequelize } = require('sequelize');
-require('dotenv').config();
-const logger = require('./logger')
+const { Sequelize } = require("sequelize");
+require("dotenv").config();
+const logger = require("./logger");
 
 const sequelize = new Sequelize(
   process.env.DB_NAME,
@@ -9,17 +9,17 @@ const sequelize = new Sequelize(
   {
     host: process.env.DB_HOST,
     port: process.env.DB_PORT,
-    dialect: 'postgres',
-    logging: console.log,
-  }
+    dialect: "postgres",
+    logging: false,
+  },
 );
 
 sequelize.sync({ alter: true })
   .then(() => {
-    logger.info('Database Connected');
+    logger.info("Database Connected");
   })
   .catch(err => {
-    logger.error('Failed to connect database: %o', err);
+    logger.error("Failed to connect database: %o", err);
   });
 
 module.exports = sequelize;

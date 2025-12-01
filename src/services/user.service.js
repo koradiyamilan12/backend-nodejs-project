@@ -1,16 +1,16 @@
-const { getAllUsers, createUser, getUserById, updateUser, paginatedUsersRepo, deleteUser, getUserByEmail, upsertUserRepo, bulkUpsertUsersRepo } = require('../repository/userRepository');
-const GenderEnum = require('../enums/genderEnum');
-const { BadRequestError, NotFoundError } = require('../utils/errors');
-const { ERROR_MESSAGES, EMAIL_MESSAGES } = require('../constants/messages');
+const { getAllUsers, createUser, getUserById, updateUser, paginatedUsersRepo, deleteUser, getUserByEmail, upsertUserRepo, bulkUpsertUsersRepo } = require("../repository/userRepository");
+const { BadRequestError, NotFoundError } = require("../utils/errors");
+const { ERROR_MESSAGES, EMAIL_MESSAGES } = require("../constants/messages");
 const { sendWelcomeMail } = require("../producers/mailProducer");
 const { sendPdfMail } = require("../producers/pdfMailProducer");
 const welcomeEmail = require("../views/emails/welcomeEmail");
-const logger = require('../config/logger');
+const logger = require("../config/logger");
+// const GenderEnum = require('../enums/genderEnum');
 
 const getAllUsersService = () => getAllUsers();
 
 const createNewUserService = async (data, createdById) => {
-  const { name, email, password, gender } = data;
+  const { name, email, password } = data;
 
   if (!name || !email || !password) {
     throw new BadRequestError(ERROR_MESSAGES.ALL_FIELDS_REQUIRED);
@@ -80,7 +80,7 @@ const paginatedUsersService = async (data) => {
 const upsertUserService = async (data) => {
   const { user, created } = await upsertUserRepo(data);
 
-  if (!data || typeof data !== 'object') {
+  if (!data || typeof data !== "object") {
     throw new BadRequestError(ERROR_MESSAGES.INVALID_OBJECT_DATA_FORMAT);
   }
 

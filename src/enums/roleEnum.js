@@ -1,6 +1,6 @@
 const roleEnum = {
   USER: "USER",
-  ADMIN: "ADMIN"
-}
+  ADMIN: "ADMIN",
+};
 
 module.exports = roleEnum;

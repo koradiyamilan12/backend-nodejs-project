@@ -2,7 +2,7 @@ require("dotenv").config();
 const amqp = require("amqplib");
 const { sendMail } = require("../services/mail.service");
 const puppeteer = require("puppeteer");
-const logger = require('./logger');
+const logger = require("./logger");
 
 const RABBITMQ_URL = process.env.RABBITMQ_URL || "amqp://localhost";
 
@@ -11,16 +11,21 @@ const channels = {};
 let browser;
 
 const connect = async (queueName, confirm = false) => {
-  if (!connection) connection = await amqp.connect(RABBITMQ_URL);
+  try {
+    if (!connection) connection = await amqp.connect(RABBITMQ_URL);
 
-  if (!channels[queueName]) {
-    channels[queueName] = confirm
-      ? await connection.createConfirmChannel()
-      : await connection.createChannel();
-    await channels[queueName].assertQueue(queueName, { durable: true });
+    if (!channels[queueName]) {
+      channels[queueName] = confirm
+        ? await connection.createConfirmChannel()
+        : await connection.createChannel();
+      await channels[queueName].assertQueue(queueName, { durable: true });
+    }
+
+    return channels[queueName];
+  } catch (err) {
+    logger.error(`Failed to connect to RabbitMQ for queue ${queueName}:`, err.message);
+    throw err;
   }
-
-  return channels[queueName];
 };
 
 const startWorker = async (queueName, handler) => {
@@ -71,8 +76,15 @@ const processPdf = async ({ to, subject, html, pdfHtml }) => {
   logger.info(`PDF mail sent to: ${to}`);
 };
 
-startWorker("mailQueue", processMail);
-startWorker("pdfMailQueue", processPdf);
+// Initialize workers only if RabbitMQ is enabled
+if (process.env.RABBITMQ_ENABLED !== "false") {
+  startWorker("mailQueue", processMail).catch((err) => {
+    logger.warn(`Failed to start mailQueue worker: ${err.message}`);
+  });
+  startWorker("pdfMailQueue", processPdf).catch((err) => {
+    logger.warn(`Failed to start pdfMailQueue worker: ${err.message}`);
+  });
+}
 
 process.on("exit", async () => {
   if (browser) await browser.close();
@@ -84,4 +96,4 @@ process.on("SIGINT", async () => {
   process.exit(0);
 });
 
-module.exports = { connect }
+module.exports = { connect };

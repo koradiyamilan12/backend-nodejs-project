@@ -26,7 +26,7 @@ module.exports = (sequelize) => {
       tableName: "configs",
       paranoid: true,
       timestamps: true,
-    }
+    },
   );
 
   return Config;

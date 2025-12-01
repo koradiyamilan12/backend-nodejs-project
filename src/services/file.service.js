@@ -17,7 +17,7 @@ if (!fs.existsSync(exportsDir)) {
   fs.mkdirSync(exportsDir, { recursive: true });
 }
 
-const readPDF = async (fileName) => {
+const readPDF = async(fileName) => {
   const filePath = path.join(uploadsDir, fileName);
   if (!fs.existsSync(filePath)) throw new Error(ERROR_MESSAGES.FILE_NOT_UPLOADED);
 
@@ -30,7 +30,7 @@ const readPDF = async (fileName) => {
   }
 };
 
-const writePDF = async (title, content, users, fileName = `export_${Date.now()}.pdf`) => {
+const writePDF = async(title, content, users, fileName = `export_${Date.now()}.pdf`) => {
   const filePath = path.join(exportsDir, fileName);
 
   return new Promise((resolve, reject) => {
@@ -58,7 +58,7 @@ const writePDF = async (title, content, users, fileName = `export_${Date.now()}.
   });
 };
 
-const readExcel = async (fileName, expectedHeaders = []) => {
+const readExcel = async(fileName, expectedHeaders = []) => {
   const filePath = path.join(uploadsDir, fileName);
   if (!fs.existsSync(filePath)) throw new Error(ERROR_MESSAGES.FILE_NOT_UPLOADED);
 
@@ -97,7 +97,7 @@ const readExcel = async (fileName, expectedHeaders = []) => {
   }
 };
 
-const writeExcel = async (headers, rows, fileName = `export_${Date.now()}.xlsx`) => {
+const writeExcel = async(headers, rows, fileName = `export_${Date.now()}.xlsx`) => {
   try {
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet("Data");
@@ -119,7 +119,7 @@ const writeExcel = async (headers, rows, fileName = `export_${Date.now()}.xlsx`)
       if (currencyColIndex) {
         const cell = excelRow.getCell(currencyColIndex);
         if (typeof cell.value === "number") {
-          cell.numFmt = '"₹"#,##0.00;[Red]-"₹"#,##0.00';
+          cell.numFmt = "\"₹\"#,##0.00;[Red]-\"₹\"#,##0.00";
         }
       }
     });
@@ -128,10 +128,10 @@ const writeExcel = async (headers, rows, fileName = `export_${Date.now()}.xlsx`)
       const totalRow = sheet.addRow([]);
       totalRow.getCell(1).value = "Total";
       totalRow.getCell(currencyColIndex).value = {
-        formula: `SUM(${sheet.getColumn(currencyColIndex).letter}2:${sheet.getColumn(currencyColIndex).letter}${rows.length + 1})`
+        formula: `SUM(${sheet.getColumn(currencyColIndex).letter}2:${sheet.getColumn(currencyColIndex).letter}${rows.length + 1})`,
       };
       totalRow.font = { bold: true };
-      totalRow.getCell(currencyColIndex).numFmt = '"₹"#,##0.00;[Red]-"₹"#,##0.00';
+      totalRow.getCell(currencyColIndex).numFmt = "\"₹\"#,##0.00;[Red]-\"₹\"#,##0.00";
     }
 
     const chartSheet = workbook.addWorksheet("Charts");
@@ -143,7 +143,7 @@ const writeExcel = async (headers, rows, fileName = `export_${Date.now()}.xlsx`)
     qc.setConfig({
       type: "bar",
       data: { labels, datasets: [{ label: "Currency", data: values, backgroundColor: "#00095cff" }] },
-      options: { plugins: { title: { display: true, text: "Currency Summary" } } }
+      options: { plugins: { title: { display: true, text: "Currency Summary" } } },
     });
 
     const chartImage = await qc.toBinary();

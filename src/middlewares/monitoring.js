@@ -142,7 +142,7 @@ const healthHandler = (req, res) => {
 };
 
 // Prometheus metrics endpoint
-const metricsHandler = async (req, res) => {
+const metricsHandler = async(req, res) => {
   try {
     res.set("Content-Type", client.register.contentType);
     res.end(await client.register.metrics());

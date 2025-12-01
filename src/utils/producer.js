@@ -1,6 +1,6 @@
 const { connect } = require("../config/rabbitmq");
 
-const sendMessage = async (queueName, message) => {
+const sendMessage = async(queueName, message) => {
   const channel = await connect(queueName, true);
   return new Promise((resolve, reject) => {
     channel.sendToQueue(
@@ -10,7 +10,7 @@ const sendMessage = async (queueName, message) => {
       (err) => {
         if (err) reject(err);
         else resolve();
-      }
+      },
     );
   });
 };

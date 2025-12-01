@@ -9,7 +9,7 @@ const { ERROR_MESSAGES, SUCCESS_MESSAGES } = require("../constants/messages");
 
 const EXPECTED_EXCEL_HEADERS = ["Name", "Email", "Age", "Currency"];
 
-const uploadAndReadPDF = async (req, res) => {
+const uploadAndReadPDF = async(req, res) => {
   if (!req.files || req.files.length === 0) {
     return generalResponse(res, null, getInvalidRequestResponse(ERROR_MESSAGES.FILE_NOT_UPLOADED));
   }
@@ -31,7 +31,7 @@ const uploadAndReadPDF = async (req, res) => {
   }
 };
 
-const writeAndDownloadPDF = async (req, res) => {
+const writeAndDownloadPDF = async(req, res) => {
   try {
     const { title, content, users } = req.body;
     if (!title && !content && (!users || users.length === 0)) {
@@ -51,7 +51,7 @@ const writeAndDownloadPDF = async (req, res) => {
   }
 };
 
-const uploadAndReadExcel = async (req, res) => {
+const uploadAndReadExcel = async(req, res) => {
   if (!req.files || req.files.length === 0) {
     return generalResponse(res, null, getInvalidRequestResponse(ERROR_MESSAGES.FILE_NOT_UPLOADED));
   }
@@ -73,7 +73,7 @@ const uploadAndReadExcel = async (req, res) => {
   }
 };
 
-const writeAndDownloadExcel = async (req, res) => {
+const writeAndDownloadExcel = async(req, res) => {
   try {
     const { headers, rows } = req.body;
 

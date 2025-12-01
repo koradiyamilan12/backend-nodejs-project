@@ -53,7 +53,7 @@ async function makeApiRequest({ method, url, body }) {
   }
 
   const response = await retryHelper(
-    async () =>
+    async() =>
       await axios({
         method,
         url,
@@ -63,7 +63,7 @@ async function makeApiRequest({ method, url, body }) {
       retries: 3,
       delayMs: 1000,
       failFirst: true,
-    }
+    },
   );
 
   return response.data;
@@ -75,5 +75,5 @@ module.exports = {
   createNewPostService,
   updatePostService,
   deletePostService,
-  makeApiRequest
+  makeApiRequest,
 };

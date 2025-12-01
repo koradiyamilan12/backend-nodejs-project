@@ -13,7 +13,7 @@ axiosApi.interceptors.request.use(
     validateRequestConfig(config);
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 // Response interceptor (bind to instance)
@@ -22,7 +22,7 @@ axiosApi.interceptors.response.use(
   (error) => {
     logger.error("API Error: %o", error.message);
     return Promise.reject(error);
-  }
+  },
 );
 
 module.exports = axiosApi;

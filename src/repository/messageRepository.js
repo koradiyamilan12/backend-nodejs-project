@@ -1,20 +1,20 @@
-const { Message } = require('../models');
+const { Message } = require("../models");
 
-const getMessagesByConversationId = async (conversationId) => {
+const getMessagesByConversationId = async(conversationId) => {
   return await Message.findAll({
     where: { conversationId, isDeleted: false },
     include: [
       {
-        model: require('../models').User,
-        as: 'sender',
-        attributes: ['id', 'name', 'email'],
+        model: require("../models").User,
+        as: "sender",
+        attributes: ["id", "name", "email"],
       },
     ],
-    order: [['createdAt', 'ASC']],
+    order: [["createdAt", "ASC"]],
   });
 };
 
-const createMessage = async (data) => {
+const createMessage = async(data) => {
   return await Message.create(data);
 };
 
